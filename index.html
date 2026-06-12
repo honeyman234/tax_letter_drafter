@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tax Assessment Letter Drafter</title>
+<style>
+:root {
+  --c-bg:#f8f7f5; --c-surface:#fff; --c-border:#e2e0db; --c-border-strong:#c8c6bf;
+  --c-text:#1a1917; --c-text-muted:#6b6963; --c-text-hint:#9b9890;
+  --c-accent:#185FA5; --c-accent-light:#E6F1FB; --c-accent-mid:#B5D4F4;
+  --c-success:#3B6D11; --c-success-bg:#EAF3DE;
+  --c-warn:#854F0B; --c-warn-bg:#FAEEDA;
+  --c-danger:#A32D2D; --c-danger-bg:#FCEBEB;
+  --font:'Segoe UI',system-ui,sans-serif; --mono:'Courier New',monospace;
+  --r:6px; --r-lg:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font);background:var(--c-bg);color:var(--c-text);font-size:14px;line-height:1.6;min-height:100vh;}
+.shell{display:grid;grid-template-columns:260px 1fr 340px;grid-template-rows:52px 1fr;height:100vh;overflow:hidden;}
+.topbar{grid-column:1/-1;background:var(--c-surface);border-bottom:1px solid var(--c-border);display:flex;align-items:center;gap:12px;padding:0 18px;}
+.sidebar{background:var(--c-surface);border-right:1px solid var(--c-border);overflow-y:auto;padding:14px;}
+.editor-pane{overflow-y:auto;padding:20px;background:var(--c-bg);}
+.inspector{background:var(--c-surface);border-left:1px solid var(--c-border);overflow-y:auto;padding:14px;}
+.topbar-title{font-size:15px;font-weight:600;letter-spacing:-0.2px;white-space:nowrap;}
+.topbar-sep{width:1px;height:20px;background:var(--c-border);flex-shrink:0;}
+.badge{font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500;white-space:nowrap;}
+.badge-blue{background:var(--c-accent-light);color:var(--c-accent);}
+.topbar-actions{margin-left:auto;display:flex;gap:6px;flex-shrink:0;}
+.btn{font-family:var(--font);font-size:12px;padding:5px 12px;border-radius:var(--r);border:1px solid var(--c-border-strong);background:var(--c-surface);color:var(--c-text);cursor:pointer;transition:background .12s;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;}
+.btn:hover{background:var(--c-bg);}
+.btn-primary{background:var(--c-accent);color:#fff;border-color:var(--c-accent);}
+.btn-primary:hover{background:#0C447C;border-color:#0C447C;}
+.btn-green{background:#2d7a2d;color:#fff;border-color:#2d7a2d;}
+.btn-green:hover{background:#1f5a1f;}
+.sidebar-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.9px;color:var(--c-text-hint);margin-bottom:7px;}
+.sidebar-section{margin-bottom:18px;}
+.template-card{border:1px solid var(--c-border);border-radius:var(--r);padding:9px 11px;margin-bottom:5px;cursor:pointer;transition:border-color .12s,background .12s;}
+.template-card:hover,.template-card.active{border-color:var(--c-accent);background:var(--c-accent-light);}
+.tc-name{font-weight:500;font-size:12px;color:var(--c-text);}
+.tc-desc{font-size:11px;color:var(--c-text-muted);margin-top:1px;}
+.phrase-block{border:1px solid var(--c-border);border-radius:var(--r);padding:7px 9px;margin-bottom:5px;cursor:pointer;font-size:11px;color:var(--c-text-muted);line-height:1.5;transition:border-color .12s,background .12s;}
+.phrase-block:hover{border-color:var(--c-accent-mid);background:var(--c-accent-light);color:var(--c-accent);}
+.letter-card{background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--r-lg);overflow:hidden;max-width:800px;margin:0 auto;box-shadow:0 1px 4px rgba(0,0,0,.06);}
+.sec-hdr{display:flex;align-items:center;gap:8px;padding:9px 14px;background:var(--c-bg);border-bottom:1px solid var(--c-border);cursor:pointer;user-select:none;}
+.sec-hdr:hover{background:#f0ede8;}
+.sec-badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;text-transform:uppercase;letter-spacing:.5px;}
+.sb-h{background:#E6F1FB;color:#185FA5;} .sb-r{background:#E1F5EE;color:#0F6E56;}
+.sb-b{background:#FAEEDA;color:#854F0B;} .sb-c{background:#EEEDFE;color:#534AB7;}
+.sec-title{font-size:12px;font-weight:500;flex:1;}
+.sec-body{padding:14px;border-bottom:1px solid var(--c-border);}
+.sec-body:last-child{border-bottom:none;}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:11px;}
+.fr.full{grid-template-columns:1fr;}
+.fr.triple{grid-template-columns:1fr 1fr 1fr;}
+.fg{display:flex;flex-direction:column;gap:3px;}
+.fl{font-size:10px;font-weight:600;color:var(--c-text-muted);text-transform:uppercase;letter-spacing:.4px;}
+.fi{font-family:var(--font);font-size:12px;padding:6px 9px;border:1px solid var(--c-border);border-radius:var(--r);background:var(--c-bg);color:var(--c-text);width:100%;transition:border-color .12s;}
+.fi:focus{outline:none;border-color:var(--c-accent);background:#fff;}
+textarea.fi{resize:vertical;min-height:70px;}
+.tb{border:1px solid var(--c-border);border-radius:var(--r);overflow:hidden;margin-top:6px;}
+.tb table{width:100%;border-collapse:collapse;font-size:12px;}
+.tb th{background:var(--c-bg);padding:5px 9px;font-weight:700;border-bottom:1px solid var(--c-border);text-align:left;font-size:10px;color:var(--c-text-muted);text-transform:uppercase;letter-spacing:.5px;}
+.tb td{padding:3px;border-bottom:1px solid var(--c-border);}
+.tb tr:last-child td{border-bottom:none;}
+.tb .tdl{font-weight:500;padding:5px 9px;color:var(--c-text);font-size:12px;}
+.tb input{font-family:var(--mono);font-size:12px;border:none;background:transparent;width:100%;padding:4px 7px;color:var(--c-text);outline:none;}
+.tb input:focus{background:var(--c-accent-light);border-radius:3px;}
+.tb .trow-total td{background:var(--c-bg);font-weight:700;}
+.tb .trow-comp td{background:#f0f7ff;}
+.tb .comp{font-family:var(--mono);font-size:12px;padding:5px 7px;color:var(--c-accent);font-weight:700;}
+.tb .comp.neg{color:var(--c-danger);}
+.tb .comp.pos{color:var(--c-success);}
+.del-btn{font-size:10px;color:var(--c-text-hint);background:none;border:none;cursor:pointer;padding:3px 5px;border-radius:3px;}
+.del-btn:hover{background:var(--c-danger-bg);color:var(--c-danger);}
+.flag-item{padding:7px 10px;border-radius:var(--r);margin-bottom:5px;font-size:11px;border-left:3px solid;}
+.flag-spell{background:var(--c-danger-bg);border-color:#E24B4A;color:var(--c-danger);}
+.flag-repeat{background:var(--c-warn-bg);border-color:#EF9F27;color:var(--c-warn);}
+.flag-math{background:#EEEDFE;border-color:#534AB7;color:#534AB7;}
+.flag-ok{background:var(--c-success-bg);border-color:#639922;color:var(--c-success);}
+#live-preview{font-family:'Times New Roman',serif;font-size:12px;line-height:1.8;color:var(--c-text);padding:12px;border:1px solid var(--c-border);border-radius:var(--r);background:#fefefe;max-height:380px;overflow-y:auto;}
+#live-preview table{width:100%;border-collapse:collapse;margin:6px 0;font-size:11px;}
+#live-preview th{border:1px solid #999;padding:3px 6px;background:#f0f0f0;font-weight:700;}
+#live-preview td{border:1px solid #ccc;padding:3px 6px;}
+.sep{height:1px;background:var(--c-border);margin:10px 0;}
+.hint{font-size:10px;color:var(--c-text-hint);}
+.inline-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;}
+.chip{font-size:11px;padding:2px 8px;border-radius:20px;background:var(--c-bg);border:1px solid var(--c-border);color:var(--c-text-muted);cursor:pointer;transition:all .1s;}
+.chip:hover,.chip.active{border-color:var(--c-accent);color:var(--c-accent);background:var(--c-accent-light);}
+.math-card{background:var(--c-bg);border:1px solid var(--c-border);border-radius:var(--r);padding:8px 10px;margin-bottom:6px;font-size:11px;}
+.math-card .mc-title{font-weight:700;color:var(--c-text);margin-bottom:4px;font-size:11px;}
+.math-card .mc-row{display:flex;justify-content:space-between;padding:2px 0;color:var(--c-text-muted);}
+.math-card .mc-row.highlight{color:var(--c-accent);font-weight:700;}
+.math-card .mc-row.danger{color:var(--c-danger);font-weight:700;}
+.rate-input{width:55px;font-family:var(--mono);font-size:11px;border:1px solid var(--c-border);border-radius:4px;padding:2px 4px;background:var(--c-bg);}
+::-webkit-scrollbar{width:4px;} ::-webkit-scrollbar-thumb{background:var(--c-border-strong);border-radius:3px;}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<div class="topbar">
+  <span class="topbar-title">&#128203; Tax Letter Drafter</span>
+  <div class="topbar-sep"></div>
+  <span class="badge badge-blue" id="letter-type-badge">Companies Income Tax</span>
+  <span id="val-badge" class="badge" style="background:var(--c-success-bg);color:var(--c-success);">&#10003; Ready</span>
+  <div class="topbar-actions">
+    <button class="btn" onclick="exportHTML()">&#8595; HTML</button>
+    <button class="btn" onclick="exportPrint()">&#128438; PDF/Print</button>
+    <button class="btn btn-green" onclick="exportWord()" id="word-btn">&#128196; Export Word (.docx)</button>
+  </div>
+</div>
+
+<div class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-label">Templates</div>
+    <div class="template-card active" onclick="loadTemplate('cit')"><div class="tc-name">Companies Income Tax</div><div class="tc-desc">CIT + WHT + VAT self-charge</div></div>
+    <div class="template-card" onclick="loadTemplate('vat')"><div class="tc-name">VAT Assessment</div><div class="tc-desc">Output/input VAT review</div></div>
+    <div class="template-card" onclick="loadTemplate('paye')"><div class="tc-name">PAYE Review</div><div class="tc-desc">Payroll tax assessment</div></div>
+    <div class="template-card" onclick="loadTemplate('transfer')"><div class="tc-name">Transfer Pricing</div><div class="tc-desc">Related party transactions</div></div>
+    <div class="template-card" onclick="loadTemplate('combined')"><div class="tc-name">CIT + VAT Combined</div><div class="tc-desc">Multi-tax assessment letter</div></div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Reusable Phrases</div>
+    <div class="phrase-block" onclick="insertPhrase('acknowledge')">"The Service acknowledges with gratitude the submission..."</div>
+    <div class="phrase-block" onclick="insertPhrase('substantiate')">"The Company is required to substantiate the turnover..."</div>
+    <div class="phrase-block" onclick="insertPhrase('addback')">"A portion of these expenses have been added back to profit..."</div>
+    <div class="phrase-block" onclick="insertPhrase('wht_note')">"In accordance with Section 51(1) NITA 2025..."</div>
+    <div class="phrase-block" onclick="insertPhrase('vat_note')">"The Company is expected to apply Section 154 NTA 2025..."</div>
+    <div class="phrase-block" onclick="insertPhrase('undisclosed')">"...regarded as undisclosed income and added back to profit..."</div>
+    <div class="phrase-block" onclick="insertPhrase('deadline')">"...on or before fourteen (14) days from receipt of this letter."</div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Active Sections</div>
+    <div class="inline-chips" id="section-chips">
+      <span class="chip active" onclick="toggleSection('revenue')">Revenue</span>
+      <span class="chip active" onclick="toggleSection('cost_sales')">Cost of Sales</span>
+      <span class="chip active" onclick="toggleSection('admin_exp')">Admin Expenses</span>
+      <span class="chip active" onclick="toggleSection('wht')">WHT</span>
+      <span class="chip active" onclick="toggleSection('vat')">VAT Self-Charge</span>
+      <span class="chip" onclick="toggleSection('computation')">Tax Computation</span>
+      <span class="chip" onclick="toggleSection('sfp')">Stmt of Fin. Pos.</span>
+      <span class="chip" onclick="toggleSection('directors')">Directors A/C</span>
+      <span class="chip" onclick="toggleSection('impairment')">Impairment</span>
+      <span class="chip" onclick="toggleSection('cashflow')">Cash Flow</span>
+      <span class="chip" onclick="toggleSection('paye_section')">PAYE</span>
+      <span class="chip" onclick="toggleSection('penalties')">Penalties</span>
+    </div>
+  </div>
+</div>
+
+<div class="editor-pane">
+<div class="letter-card" id="letter-card">
+  <div class="sec-hdr" onclick="toggleCollapse('sec-header')">
+    <span class="sec-badge sb-h">Header</span><span class="sec-title">Reference, Date &amp; Letter Type</span><span id="sec-header-tog">&#9662;</span>
+  </div>
+  <div class="sec-body" id="sec-header">
+    <div class="fr">
+      <div class="fg"><label class="fl">Reference Number</label><input class="fi" id="ref-number" value="SW/AY/RPPU/2026/03656940-0001/01" oninput="liveUpdate()"></div>
+      <div class="fg"><label class="fl">Date</label><input class="fi" id="letter-date" type="date" value="2026-06-10" oninput="liveUpdate()"></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Tax ID (optional)</label><input class="fi" id="tax-id" placeholder="e.g. 2523168583051" oninput="liveUpdate()"></div>
+      <div class="fg"><label class="fl">Letter Type</label>
+        <select class="fi" id="letter-type" onchange="updateLetterType()">
+          <option value="CIT">Companies Income Tax</option><option value="VAT">Value Added Tax</option>
+          <option value="PAYE">PAYE / Payroll Tax</option><option value="CIT+VAT">CIT + VAT Combined</option>
+          <option value="TRANSFER">Transfer Pricing</option>
+        </select>
+      </div>
+    </div>
+    <div class="fr triple">
+      <div class="fg"><label class="fl">Assessment Year(s)</label><input class="fi" id="yoa" value="2026" oninput="liveUpdate()"></div>
+      <div class="fg"><label class="fl">Accounting Year(s)</label><input class="fi" id="acc-year" value="2025" oninput="liveUpdate()"></div>
+      <div class="fg"><label class="fl">Currency</label>
+        <select class="fi" id="currency" onchange="liveUpdate()">
+          <option value="&#8358;">&#8358; (Naira)</option><option value="$">$ (USD)</option>
+          <option value="&#163;">&#163; (GBP)</option><option value="&#8364;">&#8364; (EUR)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="sec-hdr" onclick="toggleCollapse('sec-recipient')">
+    <span class="sec-badge sb-r">Recipient</span><span class="sec-title">Addressee Details</span><span id="sec-recipient-tog">&#9662;</span>
+  </div>
+  <div class="sec-body" id="sec-recipient">
+    <div class="fr">
+      <div class="fg"><label class="fl">Salutation</label>
+        <select class="fi" id="salutation" onchange="liveUpdate()">
+          <option>The Managing Director,</option><option>The Managing Partner,</option>
+          <option>The Chief Executive Officer,</option><option>Gentlemen</option>
+        </select>
+      </div>
+      <div class="fg"><label class="fl">Company Name</label><input class="fi" id="company-name" value="LEAD CITY MICROFINANCE BANK LIMITED" oninput="liveUpdate()"></div>
+    </div>
+    <div class="fr full">
+      <div class="fg"><label class="fl">Address</label><textarea class="fi" id="company-address" rows="3" oninput="liveUpdate()">No 1, Oba-Otudeko Avenue, Toll Gate Area,
+Ibadan, Oyo State.</textarea></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Phone / Contact</label><input class="fi" id="company-phone" value="08034292753" oninput="liveUpdate()"></div>
+      <div class="fg"><label class="fl">Greeting</label>
+        <select class="fi" id="greeting" onchange="liveUpdate()">
+          <option>Dear Sir,</option><option>Dear Ma,</option><option>Dear Sir/Ma,</option><option>Gentlemen,</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="sec-hdr" onclick="toggleCollapse('sec-body')">
+    <span class="sec-badge sb-b">Body</span><span class="sec-title">Tax Issues, Computations &amp; Findings</span><span id="sec-body-tog">&#9662;</span>
+  </div>
+  <div class="sec-body" id="sec-body">
+    <div class="fr full" style="margin-bottom:14px;">
+      <div class="fg"><label class="fl">Opening Paragraph</label>
+        <textarea class="fi" id="opening-para" rows="3" oninput="liveUpdate();checkFlags()">The Service acknowledges with gratitude the submission of the company's annual tax returns for the year under review. These tax returns have been reviewed in accordance with the provisions of the extant laws. Please find below the issues arising therein and the Service's consequent decision.</textarea>
+      </div>
+    </div>
+    <div id="tax-sections-container"></div>
+    <div class="sep"></div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Response Deadline (days)</label><input class="fi" id="deadline-days" type="number" value="14" min="1" max="90" oninput="liveUpdate()"></div>
+      <div class="fg"><label class="fl">Deadline suffix</label><input class="fi" id="deadline-note" value="from the date of receipt of this letter" oninput="liveUpdate()"></div>
+    </div>
+  </div>
+  <div class="sec-hdr" onclick="toggleCollapse('sec-closing')">
+    <span class="sec-badge sb-c">Closing</span><span class="sec-title">Signatories &amp; Sign-off</span><span id="sec-closing-tog">&#9662;</span>
+  </div>
+  <div class="sec-body" id="sec-closing">
+    <div class="fr full" style="margin-bottom:12px;">
+      <div class="fg"><label class="fl">Closing Remark</label><input class="fi" id="closing-remark" value="Anticipating the company's utmost cooperation." oninput="liveUpdate()"></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Signatory 1 Name</label><input class="fi" id="sig1-name" value="UMEH, N. M." oninput="liveUpdate()"></div>
+      <div class="fg"><label class="fl">Signatory 1 Title</label><input class="fi" id="sig1-title" value="Officer II (Tax)/RPPU" oninput="liveUpdate()"></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Signatory 2 Name</label><input class="fi" id="sig2-name" value="OKUNADE, A. A." oninput="liveUpdate()"></div>
+      <div class="fg"><label class="fl">Signatory 2 Title</label><input class="fi" id="sig2-title" value="ADT/HEAD/RPPU" oninput="liveUpdate()"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="inspector">
+  <div class="sidebar-section">
+    <div class="sidebar-label">Validation &amp; Flags</div>
+    <div id="flags-container"><div class="flag-item flag-ok">&#10003; No issues found</div></div>
+  </div>
+  <div class="sep"></div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Auto-Calculations</div>
+    <div id="math-panel"><div class="hint">Enter values to see calculations.</div></div>
+  </div>
+  <div class="sep"></div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Live Preview</div>
+    <div id="live-preview"></div>
+  </div>
+</div>
+</div>
+
+<script src="https://unpkg.com/docx@8.5.0/build/index.js"></script>
+<script>
+// ================================================================
+//  PHRASES — Standard reusable text blocks.
+//  To add a phrase: add a new key:value pair here, then add a
+//  .phrase-block in the sidebar HTML with onclick="insertPhrase('yourkey')"
+// ================================================================
+const PHRASES = {
+  acknowledge: "The Service acknowledges with gratitude the submission of the company's annual tax returns for the year under review. These tax returns have been reviewed in accordance with the provisions of the extant laws. Please find below the issues arising therein and the Service's consequent decision.",
+  substantiate: "The Company is required to substantiate the turnover for the year under review.",
+  addback: "A portion of these expenses have been added back to profit for tax purposes pending justification by the company.",
+  wht_note: "In accordance with the provisions of Section 51(1) of the Nigerian Tax Administration Act 2025, the above transactions attract withholding tax, which the company has failed to deduct and remit.",
+  vat_note: "The Company is expected to apply the Provisions of Section 154 of the Nigerian Tax Act 2025 on the expenses above. The liability arising from failure to self-charge is hereby computed above.",
+  undisclosed: "The above amount has been regarded as undisclosed income and added back to profit for tax purposes pending justification by the company.",
+  deadline: "The company's representation should reach this office on or before fourteen (14) days from the date of receipt of this letter."
+};
+
+// ================================================================
+//  SPELL DICTIONARY — Add misspelling:"correct" pairs here.
+// ================================================================
+const SPELL_DICT = {
+  "recieve":"receive","seperate":"separate","occured":"occurred","paymant":"payment",
+  "assesment":"assessment","assessement":"assessment","witholding":"withholding",
+  "deductable":"deductible","admnistrative":"administrative","adminnistrative":"administrative",
+  "substantaite":"substantiate","maintenace":"maintenance","stationaries":"stationery",
+  "liabilty":"liability","turnver":"turnover","expences":"expenses","complience":"compliance"
+};
+
+// ================================================================
+//  SECTION DEFINITIONS
+//
+//  Each key is a section ID. To ADD a new section:
+//    1. Add a block here (copy an existing one as template)
+//    2. Add a <span class="chip" onclick="toggleSection('yourkey')">Label</span>
+//       in the sidebar's #section-chips div
+//    3. Add the key to the CHIP_KEYS array below
+//
+//  Fields:
+//    label     — display name (used in letter heading)
+//    cols      — [col0label, col1label] for standard tables
+//    rows      — array of [description, value] pairs. Use "COMPUTED" as value
+//                for auto-calculated rows
+//    note      — paragraph text shown below the table in the letter
+//    computed  — one of: null | 'sum' | 'wht' | 'vat' | 'ratio' |
+//                        'variance' | 'taxcomp' | 'paye_comp' | 'penalty'
+//    whtRate   — default WHT rate (for computed:'wht')
+//    vatRate   — default VAT rate (for computed:'vat')
+//    taxRate   — default CIT rate (for computed:'taxcomp')
+//    penaltyRate — default penalty rate (for computed:'penalty')
+//    multiCol  — true for variance section (5-column layout)
+// ================================================================
+const SECTION_DEFS = {
+  revenue: {
+    label: "Revenue",
+    multiCol: true,
+    rows: [
+      { label:"Revenue as per accounts", yr1:"", yr2:"" },
+      { label:"Revenue per Service review", yr1:"", yr2:"" }
+    ],
+    note: "The Company is required to substantiate the turnover for the year under review.",
+    computed: "variance"
+  },
+  cost_sales: {
+    label: "Cost of Sales / Turnover Ratio",
+    cols: ["Item","Amount"],
+    rows: [["Turnover",""],["Direct cost of production",""],["Cost/Turnover Ratio (%)","COMPUTED"]],
+    note: "A portion of the Direct Cost has been disallowed and added back to profit for tax purposes pending justification by the company.",
+    computed: "ratio"
+  },
+  admin_exp: {
+    label: "Administrative Expenses",
+    cols: ["Description","Amount"],
+    rows: [["Audit fee",""],["Immigration Expenses",""],["Transport and Travelling",""],["Consultancy fee",""],["Vehicle Repair Expenses",""]],
+    note: "The company is required to validate that these expenses satisfy the requirements of Section 20 of the Nigeria Tax Act 2025. Kindly note that a portion of these expenses have been added back to profit for tax purposes until substantiated.",
+    computed: "sum"
+  },
+  wht: {
+    label: "Withholding Tax (WHT)",
+    cols: ["Description","Amount"],
+    rows: [["Repairs and Maintenance",""],["Vehicle Repairs Expenses",""],["Security Expenses",""],["Consultancy fee",""]],
+    note: "In accordance with the provisions of Section 51(1) of the Nigerian Tax Administration Act 2025, the above items have been subjected to WHT. The company is required to defray the tax liabilities promptly.",
+    computed: "wht", whtRate: 5
+  },
+  vat: {
+    label: "Value Added Tax Self-Charge (WVAT)",
+    cols: ["Description","Amount"],
+    rows: [["Repairs and Maintenance",""],["Vehicle Repairs Expenses",""],["Security Expenses",""],["Consultancy fee",""]],
+    note: "The company is expected to apply the Provisions of Section 154 of the Nigerian Tax Act 2025 on the expenses above.",
+    computed: "vat", vatRate: 7.5
+  },
+  computation: {
+    label: "Tax Computation",
+    cols: ["Item","Amount"],
+    rows: [
+      ["Net Profit/(Loss) as per Accounts",""],
+      ["Add: Disallowed Expenses",""],
+      ["Add: Undisclosed Income",""],
+      ["Less: Capital Allowances",""],
+      ["Assessable Profit","COMPUTED"],
+      ["Tax at 30%","COMPUTED"],
+      ["Less: WHT Credits",""],
+      ["Tax Payable","COMPUTED"]
+    ],
+    note: "The above represents the Company's tax liability for the year under review as computed by the Service.",
+    computed: "taxcomp", taxRate: 30
+  },
+  sfp: {
+    label: "Statement of Financial Position",
+    cols: ["Item","Amount"],
+    rows: [["Due from Related Party",""],["Due to Related Party",""]],
+    note: "The company is required to justify the transactions above with respect to Section 191 of the Nigerian Tax Act 2025, otherwise these transactions will be regarded as undisclosed income.",
+    computed: null
+  },
+  directors: {
+    label: "Director's Current Account",
+    cols: ["Accounting Year","Amount"],
+    rows: [["Director's Current Account",""]],
+    note: "The company is required to justify the transaction in the Director's current account; it has been regarded as undisclosed income until justified.",
+    computed: null
+  },
+  impairment: {
+    label: "Impairment Charge",
+    cols: ["Description","Amount"],
+    rows: [["Impairment Allowances",""]],
+    note: "The company is required to substantiate these expenses in accordance with Section 24 of CITA (Cap C21 LFN 2004, as amended). These expenses have been added back to profit for tax purposes until substantiated.",
+    computed: null
+  },
+  cashflow: {
+    label: "Cash Flow Statement",
+    cols: ["Item","Amount"],
+    rows: [["Equity Contribution",""],["Loan / Borrowings",""]],
+    note: "The company is required to substantiate the above amounts. Unsubstantiated amounts have been regarded as undisclosed income pending justification.",
+    computed: "sum"
+  },
+  paye_section: {
+    label: "PAYE (Pay As You Earn)",
+    cols: ["Description","Amount"],
+    rows: [
+      ["Total Gross Emolument",""],
+      ["Less: Consolidated Relief Allowance",""],
+      ["Taxable Income","COMPUTED"],
+      ["PAYE (Progressive Rate)","COMPUTED"],
+      ["Less: PAYE Remitted",""],
+      ["Outstanding PAYE","COMPUTED"]
+    ],
+    note: "The company is required to reconcile the total PAYE deducted and remitted in accordance with the Personal Income Tax Act (PITA) as amended.",
+    computed: "paye_comp"
+  },
+  penalties: {
+    label: "Penalties & Interest",
+    cols: ["Description","Amount"],
+    rows: [
+      ["Tax Principal",""],
+      ["Penalty @ 10%","COMPUTED"],
+      ["Interest (CBN MPR + 5%)",""],
+      ["Total Liability","COMPUTED"]
+    ],
+    note: "The above penalties and interest have been computed pursuant to the Nigerian Tax Administration Act 2025.",
+    computed: "penalty", penaltyRate: 10
+  }
+};
+
+// ================================================================
+//  CHIP_KEYS — Must match the order of .chip elements in the HTML
+// ================================================================
+const CHIP_KEYS = ['revenue','cost_sales','admin_exp','wht','vat','computation','sfp','directors','impairment','cashflow','paye_section','penalties'];
+
+// ================================================================
+//  TEMPLATES — Define which sections each template activates
+// ================================================================
+const TEMPLATES = {
+  cit:      { type:'CIT',       sections:['revenue','cost_sales','admin_exp','wht','vat','computation'] },
+  vat:      { type:'VAT',       sections:['revenue','vat'] },
+  paye:     { type:'PAYE',      sections:['admin_exp','paye_section','penalties'] },
+  transfer: { type:'TRANSFER',  sections:['revenue','sfp','directors'] },
+  combined: { type:'CIT+VAT',   sections:['revenue','cost_sales','admin_exp','wht','vat','computation','sfp'] }
+};
+
+// ─── Runtime state ────────────────────────────────────────────────
+let activeSections = new Set(['revenue','cost_sales','admin_exp','wht','vat']);
+let sectionData = {};
+Object.keys(SECTION_DEFS).forEach(k => { sectionData[k] = JSON.parse(JSON.stringify(SECTION_DEFS[k])); });
+
+// ─── Utilities ────────────────────────────────────────────────────
+function fmtN(val) {
+  const n = parseFloat(String(val).replace(/,/g,''));
+  if (isNaN(n)) return String(val||'—');
+  return n.toLocaleString('en-NG',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function parseN(val) { return parseFloat(String(val||'').replace(/,/g,''))||0; }
+function v(id) { const el=document.getElementById(id); return el?el.value:''; }
+
+// ─── Section rendering ────────────────────────────────────────────
+function renderTaxSections() {
+  const c = document.getElementById('tax-sections-container');
+  let html = '';
+  activeSections.forEach(key => {
+    const def = sectionData[key];
+    if (def) html += buildSectionHTML(key, def);
+  });
+  c.innerHTML = html;
+  recalcAll();
+}
+
+function buildSectionHTML(key, def) {
+  const isMC = def.computed === 'variance';
+  let h = `<div style="margin-bottom:18px;" data-section="${key}">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+      <strong style="font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--c-text-muted);">${def.label}</strong>
+      <div style="display:flex;gap:6px;align-items:center;">`;
+  if (def.computed==='wht') h+=`<label style="font-size:10px;color:var(--c-text-muted);">Rate:<input class="rate-input" type="number" value="${def.whtRate||5}" step="0.5" min="0" max="100" onchange="sectionData['${key}'].whtRate=+this.value;recalcAll();liveUpdate();">%</label>`;
+  if (def.computed==='vat') h+=`<label style="font-size:10px;color:var(--c-text-muted);">Rate:<input class="rate-input" type="number" value="${def.vatRate||7.5}" step="0.5" min="0" max="100" onchange="sectionData['${key}'].vatRate=+this.value;recalcAll();liveUpdate();">%</label>`;
+  if (def.computed==='taxcomp') h+=`<label style="font-size:10px;color:var(--c-text-muted);">Tax%:<input class="rate-input" type="number" value="${def.taxRate||30}" step="1" min="0" max="100" onchange="sectionData['${key}'].taxRate=+this.value;recalcAll();liveUpdate();">%</label>`;
+  if (def.computed==='penalty') h+=`<label style="font-size:10px;color:var(--c-text-muted);">Penalty%:<input class="rate-input" type="number" value="${def.penaltyRate||10}" step="1" min="0" max="100" onchange="sectionData['${key}'].penaltyRate=+this.value;recalcAll();liveUpdate();">%</label>`;
+  if (!isMC) h+=`<button class="btn" style="font-size:10px;padding:2px 7px;" onclick="addTableRow('${key}')">+ Row</button>`;
+  h+=`</div></div><div class="tb"><table>`;
+
+  if (isMC) {
+    h+=`<thead><tr><th style="width:32%">Description</th><th style="text-align:right">Per Accounts</th><th style="text-align:right">Per Service</th><th style="text-align:right">Variance</th><th style="text-align:right">Var %</th></tr></thead><tbody>`;
+    (def.rows||[]).forEach((row,i) => {
+      h+=`<tr><td><input type="text" value="${row.label||''}" onchange="sectionData['${key}'].rows[${i}].label=this.value;liveUpdate();" style="width:100%;"></td>
+        <td><input type="text" value="${row.yr1||''}" placeholder="0.00" style="text-align:right;" oninput="sectionData['${key}'].rows[${i}].yr1=this.value;recalcAll();liveUpdate();" id="mc1-${key}-${i}"></td>
+        <td><input type="text" value="${row.yr2||''}" placeholder="0.00" style="text-align:right;" oninput="sectionData['${key}'].rows[${i}].yr2=this.value;recalcAll();liveUpdate();" id="mc2-${key}-${i}"></td>
+        <td><span class="comp" id="mcvar-${key}-${i}" style="display:block;text-align:right;">—</span></td>
+        <td><span class="comp" id="mcpct-${key}-${i}" style="display:block;text-align:right;">—</span></td></tr>`;
+    });
+    h+=`</tbody></table></div>`;
+  } else {
+    h+=`<thead><tr><th style="width:56%">${def.cols[0]||'Description'}</th><th style="text-align:right">${def.cols[1]||'Amount'}</th><th style="width:26px;"></th></tr></thead><tbody id="tbody-${key}">`;
+    (def.rows||[]).forEach((row,i) => {
+      if (row[1]==='COMPUTED') {
+        h+=`<tr class="trow-comp"><td class="tdl">${row[0]}</td><td><span class="comp" id="cmp-${key}-${i}" style="display:block;text-align:right;">—</span></td><td></td></tr>`;
+      } else {
+        h+=`<tr><td><input type="text" value="${row[0]||''}" placeholder="Description" onchange="sectionData['${key}'].rows[${i}][0]=this.value;liveUpdate();"></td>
+          <td><input type="text" value="${row[1]||''}" placeholder="0.00" style="text-align:right;" oninput="sectionData['${key}'].rows[${i}][1]=this.value;recalcAll();liveUpdate();" id="inp-${key}-${i}"></td>
+          <td><button class="del-btn" onclick="deleteRow('${key}',${i})">&#10005;</button></td></tr>`;
+      }
+    });
+    const showTotal = ['sum','wht','vat','cashflow'].includes(def.computed);
+    if (showTotal) h+=`<tr class="trow-total"><td class="tdl">TOTAL</td><td><span class="comp" id="tot-${key}" style="display:block;text-align:right;">—</span></td><td></td></tr>`;
+    if (def.computed==='wht') h+=`<tr class="trow-comp"><td class="tdl">WHT @ <span id="wlbl-${key}">${def.whtRate||5}</span>%</td><td><span class="comp" id="tax-${key}" style="display:block;text-align:right;">—</span></td><td></td></tr>`;
+    if (def.computed==='vat') h+=`<tr class="trow-comp"><td class="tdl">VAT @ <span id="vlbl-${key}">${def.vatRate||7.5}</span>%</td><td><span class="comp" id="tax-${key}" style="display:block;text-align:right;">—</span></td><td></td></tr>`;
+    if (def.computed==='taxcomp') h+=`<tr class="trow-total"><td class="tdl">TAX PAYABLE</td><td><span class="comp" id="tot-${key}" style="display:block;text-align:right;">—</span></td><td></td></tr>`;
+    h+=`</tbody></table></div>`;
+  }
+
+  h+=`<textarea class="fi" style="min-height:48px;font-size:11px;margin-top:6px;" onchange="sectionData['${key}'].note=this.value;liveUpdate();" oninput="checkFlags();">${def.note||''}</textarea></div>`;
+  return h;
+}
+
+function addTableRow(key) { sectionData[key].rows.push(['','']); renderTaxSections(); }
+function deleteRow(key,i) { sectionData[key].rows.splice(i,1); renderTaxSections(); }
+
+// ─── Auto-calculations ────────────────────────────────────────────
+function recalcAll() {
+  activeSections.forEach(key => {
+    const def = sectionData[key];
+    if (!def) return;
+
+    if (def.computed==='variance') {
+      (def.rows||[]).forEach((row,i) => {
+        const a=parseN(row.yr1), b=parseN(row.yr2), varN=b-a;
+        const varP = a!==0 ? ((varN/a)*100).toFixed(1)+'%' : '—';
+        const vEl=document.getElementById(`mcvar-${key}-${i}`);
+        const pEl=document.getElementById(`mcpct-${key}-${i}`);
+        if(vEl){vEl.textContent=(a||b)?fmtN(varN):'—';vEl.className='comp'+(varN<0?' neg':varN>0?' pos':'');}
+        if(pEl){pEl.textContent=(a||b)?varP:'—';pEl.className='comp'+(varN<0?' neg':varN>0?' pos':'');}
+      });
+      return;
+    }
+
+    if (def.computed==='ratio') {
+      let t=0,c=0;
+      (def.rows||[]).forEach(r => {
+        if(r[1]==='COMPUTED') return;
+        if(r[0].toLowerCase().includes('turnover')) t=parseN(r[1]);
+        if(r[0].toLowerCase().includes('cost')&&!r[0].toLowerCase().includes('ratio')) c=parseN(r[1]);
+      });
+      (def.rows||[]).forEach((r,i) => {
+        if(r[1]!=='COMPUTED') return;
+        const el=document.getElementById(`cmp-${key}-${i}`);
+        if(el) el.textContent=t>0?((c/t)*100).toFixed(2)+'%':'—';
+      });
+      return;
+    }
+
+    if (def.computed==='taxcomp') {
+      const rate=def.taxRate||30;
+      let np=0,dis=0,und=0,cap=0,whtC=0;
+      (def.rows||[]).forEach(r => {
+        if(r[1]==='COMPUTED') return;
+        const lbl=r[0].toLowerCase(), amt=parseN(r[1]);
+        if(lbl.includes('net profit')||lbl.includes('loss')) np=amt;
+        else if(lbl.includes('disallowed')) dis=amt;
+        else if(lbl.includes('undisclosed')) und=amt;
+        else if(lbl.includes('capital')) cap=amt;
+        else if(lbl.includes('wht')||lbl.includes('credit')) whtC=amt;
+      });
+      const assessable=np+dis+und-cap, taxAt=Math.max(0,assessable*rate/100), payable=Math.max(0,taxAt-whtC);
+      (def.rows||[]).forEach((r,i) => {
+        if(r[1]!=='COMPUTED') return;
+        const el=document.getElementById(`cmp-${key}-${i}`);
+        if(!el) return;
+        const lbl=r[0].toLowerCase();
+        if(lbl.includes('assessable')) el.textContent=fmtN(assessable);
+        else if(lbl.includes('tax at')||lbl.includes('tax @')) el.textContent=fmtN(taxAt);
+        else if(lbl.includes('payable')) el.textContent=fmtN(payable);
+      });
+      const totEl=document.getElementById(`tot-${key}`);
+      if(totEl) totEl.textContent=fmtN(payable);
+      return;
+    }
+
+    if (def.computed==='paye_comp') {
+      let gross=0,cra=0,remitted=0;
+      (def.rows||[]).forEach(r => {
+        if(r[1]==='COMPUTED') return;
+        const lbl=r[0].toLowerCase(), amt=parseN(r[1]);
+        if(lbl.includes('gross')) gross=amt;
+        else if(lbl.includes('relief')||lbl.includes('cra')) cra=amt;
+        else if(lbl.includes('remitted')) remitted=amt;
+      });
+      const taxable=Math.max(0,gross-cra);
+      let paye=0, rem=taxable;
+      [[300000,.07],[300000,.11],[500000,.15],[500000,.19],[1600000,.21],[Infinity,.24]].forEach(([b,r])=>{
+        if(rem<=0) return; const t=Math.min(rem,b); paye+=t*r; rem-=t;
+      });
+      const outstanding=Math.max(0,paye-remitted);
+      (def.rows||[]).forEach((r,i) => {
+        if(r[1]!=='COMPUTED') return;
+        const el=document.getElementById(`cmp-${key}-${i}`);
+        if(!el) return;
+        const lbl=r[0].toLowerCase();
+        if(lbl.includes('taxable')) el.textContent=fmtN(taxable);
+        else if(lbl.includes('paye')) el.textContent=fmtN(paye);
+        else if(lbl.includes('outstanding')) el.textContent=fmtN(outstanding);
+      });
+      return;
+    }
+
+    if (def.computed==='penalty') {
+      const pRate=def.penaltyRate||10;
+      let principal=0;
+      (def.rows||[]).forEach(r => { if(r[0].toLowerCase().includes('principal')) principal=parseN(r[1]); });
+      const penalty=principal*pRate/100;
+      (def.rows||[]).forEach((r,i) => {
+        if(r[1]!=='COMPUTED') return;
+        const el=document.getElementById(`cmp-${key}-${i}`);
+        if(!el) return;
+        const lbl=r[0].toLowerCase();
+        if(lbl.includes('penalty')) el.textContent=fmtN(penalty);
+      });
+      let manualSum=0;
+      (def.rows||[]).forEach(r => { if(r[1]!=='COMPUTED') manualSum+=parseN(r[1]); });
+      const totEl=document.getElementById(`tot-${key}`);
+      if(totEl) totEl.textContent=fmtN(manualSum+penalty);
+      return;
+    }
+
+    if (['sum','wht','vat','cashflow'].includes(def.computed)||def.computed==='sum') {
+      let total=0;
+      (def.rows||[]).forEach(r => { if(r[1]!=='COMPUTED') total+=parseN(r[1]); });
+      const totEl=document.getElementById(`tot-${key}`);
+      if(totEl) totEl.textContent=fmtN(total);
+      const taxEl=document.getElementById(`tax-${key}`);
+      if(taxEl){
+        if(def.computed==='wht') taxEl.textContent=fmtN(total*(def.whtRate||5)/100);
+        if(def.computed==='vat') taxEl.textContent=fmtN(total*(def.vatRate||7.5)/100);
+      }
+      const wlbl=document.getElementById(`wlbl-${key}`); if(wlbl) wlbl.textContent=def.whtRate||5;
+      const vlbl=document.getElementById(`vlbl-${key}`); if(vlbl) vlbl.textContent=def.vatRate||7.5;
+    }
+  });
+  updateMathPanel();
+}
+
+function updateMathPanel() {
+  const panel=document.getElementById('math-panel');
+  let html='';
+  activeSections.forEach(key => {
+    const def=sectionData[key];
+    if(!def||!def.computed) return;
+    if(def.computed==='variance'){
+      let rows='';
+      (def.rows||[]).forEach((row,i)=>{
+        const a=parseN(row.yr1),b=parseN(row.yr2);
+        if(!a&&!b) return;
+        const varN=b-a, cls=varN<0?'danger':varN>0?'highlight':'';
+        rows+=`<div class="mc-row ${cls}"><span>${row.label||'Row'+(i+1)}</span><span>${fmtN(varN)} (${a?(varN/a*100).toFixed(1)+'%':'—'})</span></div>`;
+      });
+      if(rows) html+=`<div class="math-card"><div class="mc-title">Revenue Variance</div>${rows}</div>`;
+    }
+    if(def.computed==='ratio'){
+      let t=0,c=0;
+      (def.rows||[]).forEach(r=>{if(r[1]==='COMPUTED') return; if(r[0].toLowerCase().includes('turnover')) t=parseN(r[1]); if(r[0].toLowerCase().includes('cost')&&!r[0].toLowerCase().includes('ratio')) c=parseN(r[1]);});
+      if(t>0){const ratio=((c/t)*100).toFixed(2),cls=parseFloat(ratio)>90?'danger':'';
+        html+=`<div class="math-card"><div class="mc-title">Cost/Turnover Ratio</div>
+        <div class="mc-row"><span>Turnover</span><span>${fmtN(t)}</span></div>
+        <div class="mc-row"><span>Direct Cost</span><span>${fmtN(c)}</span></div>
+        <div class="mc-row ${cls} highlight"><span>Ratio</span><span>${ratio}%</span></div></div>`;
+      }
+    }
+    if(def.computed==='wht'||def.computed==='vat'){
+      let total=0;(def.rows||[]).forEach(r=>{if(r[1]!=='COMPUTED') total+=parseN(r[1]);});
+      if(total>0){const rate=def.computed==='wht'?(def.whtRate||5):(def.vatRate||7.5);
+        html+=`<div class="math-card"><div class="mc-title">${def.label}</div>
+        <div class="mc-row"><span>Base</span><span>${fmtN(total)}</span></div>
+        <div class="mc-row highlight"><span>@ ${rate}%</span><span>${fmtN(total*rate/100)}</span></div></div>`;
+      }
+    }
+    if(def.computed==='taxcomp'){
+      const rate=def.taxRate||30;let np=0,dis=0,und=0,cap=0,whtC=0;
+      (def.rows||[]).forEach(r=>{if(r[1]==='COMPUTED') return;const lbl=r[0].toLowerCase(),amt=parseN(r[1]);
+        if(lbl.includes('net profit')||lbl.includes('loss')) np=amt;
+        else if(lbl.includes('disallowed')) dis=amt; else if(lbl.includes('undisclosed')) und=amt;
+        else if(lbl.includes('capital')) cap=amt; else if(lbl.includes('wht')||lbl.includes('credit')) whtC=amt;
+      });
+      const assessable=np+dis+und-cap,taxAt=Math.max(0,assessable*rate/100),payable=Math.max(0,taxAt-whtC);
+      if(assessable!==0) html+=`<div class="math-card"><div class="mc-title">Tax Computation</div>
+        <div class="mc-row"><span>Assessable Profit</span><span>${fmtN(assessable)}</span></div>
+        <div class="mc-row"><span>Tax @ ${rate}%</span><span>${fmtN(taxAt)}</span></div>
+        <div class="mc-row highlight"><span>Tax Payable</span><span>${fmtN(payable)}</span></div></div>`;
+    }
+  });
+  panel.innerHTML=html||'<div class="hint">Enter values to see calculations.</div>';
+}
+
+// ─── Toggle section chips ─────────────────────────────────────────
+function toggleSection(key) {
+  const chips=document.querySelectorAll('#section-chips .chip');
+  const idx=CHIP_KEYS.indexOf(key);
+  if(activeSections.has(key)){activeSections.delete(key);if(chips[idx]) chips[idx].classList.remove('active');}
+  else{activeSections.add(key);if(chips[idx]) chips[idx].classList.add('active');}
+  renderTaxSections(); liveUpdate();
+}
+function toggleCollapse(id) {
+  const el=document.getElementById(id);
+  const tog=document.getElementById(id+'-tog');
+  if(el){const h=el.style.display==='none';el.style.display=h?'':'none';if(tog) tog.textContent=h?'&#9662;':'&#9656;';}
+}
+function insertPhrase(key) {
+  const ta=document.getElementById('opening-para');
+  if(ta){ta.value=PHRASES[key]||'';liveUpdate();checkFlags();}
+}
+function updateLetterType() {
+  const val=v('letter-type');
+  const labels={CIT:'Companies Income Tax',VAT:'Value Added Tax',PAYE:'PAYE / Payroll Tax','CIT+VAT':'CIT + VAT Combined',TRANSFER:'Transfer Pricing'};
+  document.getElementById('letter-type-badge').textContent=labels[val]||val;
+  liveUpdate();
+}
+function loadTemplate(key) {
+  document.querySelectorAll('.template-card').forEach((c,i)=>{c.classList.remove('active');if(['cit','vat','paye','transfer','combined'][i]===key) c.classList.add('active');});
+  const t=TEMPLATES[key];
+  document.getElementById('letter-type').value=t.type; updateLetterType();
+  activeSections=new Set(t.sections);
+  document.querySelectorAll('#section-chips .chip').forEach((chip,i)=>chip.classList.toggle('active',activeSections.has(CHIP_KEYS[i])));
+  renderTaxSections(); liveUpdate();
+}
+
+// ─── Letter HTML builder ──────────────────────────────────────────
+function buildLetterHTML() {
+  const cur=v('currency'),yoa=v('yoa');
+  const tMap={CIT:'COMPANIES INCOME TAX',VAT:'VALUE ADDED TAX',PAYE:'PAY AS YOU EARN','CIT+VAT':'COMPANIES INCOME TAX / VALUE ADDED TAX',TRANSFER:'TRANSFER PRICING'};
+  const typeLabel=tMap[v('letter-type')]||v('letter-type');
+  const dateStr=v('letter-date')?new Date(v('letter-date')).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):'';
+  const dd=v('deadline-days')||'14';
+  const taxId=v('tax-id')?`<p><strong>TAX ID: ${v('tax-id')}</strong></p>`:'';
+  let sections='';
+  activeSections.forEach(key=>{const def=sectionData[key];if(def) sections+=buildSectionPreview(key,def,cur,yoa);});
+  return `<div style="font-family:'Times New Roman',serif;font-size:13px;line-height:1.9;max-width:700px;margin:0 auto;padding:24px;">
+    <p style="display:flex;justify-content:space-between;margin-bottom:4px;"><strong>${v('ref-number')}</strong><strong>${dateStr}</strong></p>
+    ${taxId}<p>${v('salutation')}</p><p><strong>${v('company-name')}</strong></p>
+    <p style="white-space:pre-line;">${v('company-address')}</p><p>${v('company-phone')}</p><br>
+    <p>${v('greeting')}</p><br>
+    <p><strong>${v('company-name')}</strong></p>
+    <p><strong>${typeLabel}: ${yoa} ASSESSMENT YEAR.</strong></p><br>
+    <p>${v('opening-para')}</p>${sections}
+    <p>The company's representation should reach this office on or before <strong>${dd} days</strong> ${v('deadline-note')}.</p><br>
+    <p>${v('closing-remark')}</p><br><p>Yours faithfully,</p><br><br>
+    <table style="width:100%;border:none;"><tr>
+      <td style="border:none;padding:0;width:50%;"><strong>${v('sig1-name')}</strong><br>${v('sig1-title')}</td>
+      <td style="border:none;padding:0;text-align:right;"><strong>${v('sig2-name')}</strong><br>${v('sig2-title')}</td>
+    </tr></table></div>`;
+}
+
+function buildSectionPreview(key,def,cur,yoa) {
+  let h=`<p style="margin:14px 0 4px;"><strong>&#8226; ${def.label.toUpperCase().replace(/&AMP;/g,'&')}</strong></p>`;
+  if (def.computed==='variance') {
+    h+=`<table border="1" cellpadding="4" cellspacing="0" style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:5px;">
+      <thead><tr style="background:#f0f0f0;"><th>Description</th><th style="text-align:right">Per Accounts (${cur})</th><th style="text-align:right">Per Service (${cur})</th><th style="text-align:right">Variance (${cur})</th><th style="text-align:right">Var%</th></tr></thead><tbody>`;
+    (def.rows||[]).forEach(row=>{const a=parseN(row.yr1),b=parseN(row.yr2),varN=b-a,varP=a!==0?((varN/a)*100).toFixed(1)+'%':'—';
+      h+=`<tr><td>${row.label||''}</td><td style="text-align:right">${a?fmtN(a):'—'}</td><td style="text-align:right">${b?fmtN(b):'—'}</td><td style="text-align:right">${a||b?fmtN(varN):'—'}</td><td style="text-align:right">${a||b?varP:'—'}</td></tr>`;
+    });
+    h+=`</tbody></table>`;
+  } else {
+    h+=`<table border="1" cellpadding="4" cellspacing="0" style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:5px;">
+      <thead><tr style="background:#f0f0f0;"><th>${def.cols[0]||'Description'}</th><th style="text-align:right">YOA ${yoa} — ${cur}</th></tr></thead><tbody>`;
+    let total=0;
+    if (def.computed==='ratio') {
+      let t=0,c=0;
+      (def.rows||[]).forEach(r=>{if(r[1]==='COMPUTED') return;if(r[0].toLowerCase().includes('turnover')) t=parseN(r[1]);if(r[0].toLowerCase().includes('cost')&&!r[0].toLowerCase().includes('ratio')) c=parseN(r[1]);h+=`<tr><td>${r[0]}</td><td style="text-align:right">${r[1]?fmtN(r[1]):'—'}</td></tr>`;});
+      if(t>0) h+=`<tr style="background:#f5f5f5;"><td><strong>Cost/Turnover Ratio</strong></td><td style="text-align:right"><strong>${((c/t)*100).toFixed(2)}%</strong></td></tr>`;
+    } else if (def.computed==='taxcomp') {
+      const rate=def.taxRate||30;let np=0,dis=0,und=0,cap=0,whtC=0;
+      (def.rows||[]).forEach(r=>{if(r[1]==='COMPUTED') return;total+=parseN(r[1]);const lbl=r[0].toLowerCase(),amt=parseN(r[1]);
+        if(lbl.includes('net profit')||lbl.includes('loss')) np=amt;else if(lbl.includes('disallowed')) dis=amt;else if(lbl.includes('undisclosed')) und=amt;else if(lbl.includes('capital')) cap=amt;else if(lbl.includes('wht')||lbl.includes('credit')) whtC=amt;
+        h+=`<tr><td>${r[0]}</td><td style="text-align:right">${r[1]?fmtN(r[1]):'—'}</td></tr>`;
+      });
+      const assessable=np+dis+und-cap,taxAt=Math.max(0,assessable*rate/100),payable=Math.max(0,taxAt-whtC);
+      h+=`<tr style="background:#f0f0f0;"><td><strong>Assessable Profit</strong></td><td style="text-align:right"><strong>${fmtN(assessable)}</strong></td></tr>`;
+      h+=`<tr style="background:#f0f0f0;"><td><strong>Tax @ ${rate}%</strong></td><td style="text-align:right"><strong>${fmtN(taxAt)}</strong></td></tr>`;
+      h+=`<tr style="background:#e8f4e8;"><td><strong>Tax Payable</strong></td><td style="text-align:right"><strong>${fmtN(payable)}</strong></td></tr>`;
+    } else {
+      (def.rows||[]).forEach(r=>{if(r[1]==='COMPUTED') return;total+=parseN(r[1]);h+=`<tr><td>${r[0]}</td><td style="text-align:right">${r[1]?fmtN(r[1]):'—'}</td></tr>`;});
+      if(['sum','wht','vat'].includes(def.computed)) h+=`<tr style="background:#f5f5f5;"><td><strong>TOTAL</strong></td><td style="text-align:right"><strong>${fmtN(total)}</strong></td></tr>`;
+      if(def.computed==='wht') h+=`<tr style="background:#fff8e8;"><td><strong>WHT @ ${def.whtRate||5}%</strong></td><td style="text-align:right"><strong>${fmtN(total*(def.whtRate||5)/100)}</strong></td></tr>`;
+      if(def.computed==='vat') h+=`<tr style="background:#fff8e8;"><td><strong>VAT @ ${def.vatRate||7.5}%</strong></td><td style="text-align:right"><strong>${fmtN(total*(def.vatRate||7.5)/100)}</strong></td></tr>`;
+    }
+    h+=`</tbody></table>`;
+  }
+  h+=`<p style="margin:4px 0 12px;font-size:12px;">${def.note||''}</p>`;
+  return h;
+}
+
+// ─── Flags / validation ───────────────────────────────────────────
+function liveUpdate() { const p=document.getElementById('live-preview'); if(p) p.innerHTML=buildLetterHTML(); checkFlags(); }
+function checkFlags() {
+  const flags=[];
+  const allText=[v('opening-para'),...Array.from(activeSections).map(k=>sectionData[k]?.note||'')].join(' ');
+  const seen=new Set();
+  allText.toLowerCase().split(/\s+/).forEach(w=>{const c=w.replace(/[^a-z]/g,'');if(SPELL_DICT[c]&&!seen.has(c)){seen.add(c);flags.push({type:'spell',msg:`Misspelling: <b>"${c}"</b> &rarr; <b>"${SPELL_DICT[c]}"</b>`});}});
+  const sents=allText.match(/[^.!?]+[.!?]+/g)||[];
+  const pCnt={};sents.forEach(s=>{const k=s.trim().substring(0,55).toLowerCase();pCnt[k]=(pCnt[k]||0)+1;});
+  Object.entries(pCnt).forEach(([p,c])=>{if(c>1) flags.push({type:'repeat',msg:`Repeated phrase: <i>"${p.substring(0,45)}..."</i> (${c}&times;)`});});
+  if(activeSections.has('wht')&&activeSections.has('vat')){
+    let wt=0,vt=0;
+    (sectionData.wht.rows||[]).forEach(r=>{if(r[1]!=='COMPUTED') wt+=parseN(r[1]);});
+    (sectionData.vat.rows||[]).forEach(r=>{if(r[1]!=='COMPUTED') vt+=parseN(r[1]);});
+    if(wt>0&&vt>0&&Math.abs(wt-vt)>1) flags.push({type:'math',msg:`WHT base (${fmtN(wt)}) &ne; VAT base (${fmtN(vt)}). These usually share the same base.`});
+  }
+  const c=document.getElementById('flags-container'),b=document.getElementById('val-badge');
+  if(flags.length===0){c.innerHTML='<div class="flag-item flag-ok">&#10003; No issues found</div>';b.style.cssText='background:var(--c-success-bg);color:var(--c-success);';b.textContent='✓ Ready';}
+  else{c.innerHTML=flags.map(f=>`<div class="flag-item flag-${f.type}">${f.msg}</div>`).join('');const e=flags.some(f=>f.type==='spell');b.style.cssText=e?'background:var(--c-danger-bg);color:var(--c-danger);':'background:var(--c-warn-bg);color:var(--c-warn);';b.textContent=`⚠ ${flags.length} flag${flags.length>1?'s':''}`;}
+}
+
+// ─── Export HTML ──────────────────────────────────────────────────
+function exportHTML() {
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Tax Letter</title></head><body style="font-family:Arial;max-width:800px;margin:40px auto;">${buildLetterHTML()}</body></html>`],{type:'text/html'}));
+  a.download=`tax-letter-${(v('company-name')||'draft').replace(/\s+/g,'-').toLowerCase()}.html`;a.click();
+}
+function exportPrint() {
+  const win=window.open('','_blank');
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Tax Letter</title><style>body{font-family:'Times New Roman',serif;margin:2cm;}@media print{body{margin:2cm;}}</style></head><body>${buildLetterHTML()}<script>window.onload=function(){window.print();}<\/script></body></html>`);
+  win.document.close();
+}
+
+// ─── Export Word (.docx) ──────────────────────────────────────────
+async function exportWord() {
+  const btn=document.getElementById('word-btn');
+  btn.textContent='⏳ Generating...'; btn.disabled=true;
+  try {
+    const D=window.docx;
+    if(!D) throw new Error('docx library not loaded — please check your internet connection.');
+    const {Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,AlignmentType,WidthType,BorderStyle,ShadingType}=D;
+    const cur=v('currency'),yoa=v('yoa');
+    const tMap={CIT:'COMPANIES INCOME TAX',VAT:'VALUE ADDED TAX',PAYE:'PAY AS YOU EARN','CIT+VAT':'COMPANIES INCOME TAX / VALUE ADDED TAX',TRANSFER:'TRANSFER PRICING'};
+    const typeLabel=tMap[v('letter-type')]||v('letter-type');
+    const dateStr=v('letter-date')?new Date(v('letter-date')).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):'';
+    const dd=v('deadline-days')||'14';
+    const bdr={style:BorderStyle.SINGLE,size:4,color:'AAAAAA'};
+    const hbdr={style:BorderStyle.SINGLE,size:6,color:'555555'};
+    const allB={top:bdr,bottom:bdr,left:bdr,right:bdr};
+    const allH={top:hbdr,bottom:hbdr,left:hbdr,right:hbdr};
+    const noBdr={style:BorderStyle.NONE,size:0,color:'FFFFFF'};
+    const noAllB={top:noBdr,bottom:noBdr,left:noBdr,right:noBdr};
+
+    function cell(text,isH=false,w=4680,align='left',shade='FFFFFF') {
+      return new TableCell({borders:isH?allH:allB,width:{size:w,type:WidthType.DXA},
+        shading:{fill:isH?'E8E8E8':shade,type:ShadingType.CLEAR},
+        margins:{top:60,bottom:60,left:100,right:100},
+        children:[new Paragraph({alignment:align==='right'?AlignmentType.RIGHT:AlignmentType.LEFT,
+          children:[new TextRun({text:String(text),bold:isH,size:20,font:'Arial'})]})]});
+    }
+    function totalCell(text,w=4680,align='right') {
+      return new TableCell({borders:allB,width:{size:w,type:WidthType.DXA},shading:{fill:'F0F0F0',type:ShadingType.CLEAR},
+        margins:{top:60,bottom:60,left:100,right:100},
+        children:[new Paragraph({alignment:align==='right'?AlignmentType.RIGHT:AlignmentType.LEFT,
+          children:[new TextRun({text:String(text),bold:true,size:20,font:'Arial'})]})]});
+    }
+    function noCell(children,w=4500,align='left') {
+      return new TableCell({borders:noAllB,width:{size:w,type:WidthType.DXA},children:[new Paragraph({alignment:align==='right'?AlignmentType.RIGHT:AlignmentType.LEFT,children})]});
+    }
+    function p(text,opts={}) {
+      return new Paragraph({spacing:{before:opts.before||60,after:opts.after||60},
+        alignment:opts.right?AlignmentType.RIGHT:opts.center?AlignmentType.CENTER:AlignmentType.LEFT,
+        children:[new TextRun({text:String(text),bold:opts.bold||false,size:opts.size||24,font:'Arial',underline:opts.underline?{}:undefined})]});
+    }
+    function bp() { return new Paragraph({children:[new TextRun({text:'',size:22,font:'Arial'})],spacing:{before:60,after:60}}); }
+    function secTitle(text) {
+      return new Paragraph({spacing:{before:200,after:80},
+        children:[new TextRun({text:'\u2022 '+text.toUpperCase().replace(/&AMP;/g,'&'),bold:true,size:22,font:'Arial'})]});
+    }
+    function note(text) { return new Paragraph({spacing:{before:60,after:140},children:[new TextRun({text:String(text||''),size:22,font:'Arial'})]}); }
+
+    function buildSecData(key,def) {
+      const items=[];
+      items.push(secTitle(def.label.replace(/&amp;/g,'&')));
+      if(def.computed==='variance') {
+        const rows=[new TableRow({children:[cell('Description',true,2700),cell(`Per Accounts (${cur})`,true,1600,'right'),cell(`Per Service (${cur})`,true,1600,'right'),cell(`Variance (${cur})`,true,1500,'right'),cell('Var%',true,1300,'right')]})];
+        (def.rows||[]).forEach(row=>{const a=parseN(row.yr1),b=parseN(row.yr2),varN=b-a,varP=a?((varN/a)*100).toFixed(1)+'%':'—';
+          rows.push(new TableRow({children:[cell(row.label||'',false,2700),cell(a?fmtN(a):'—',false,1600,'right'),cell(b?fmtN(b):'—',false,1600,'right'),cell(a||b?fmtN(varN):'—',false,1500,'right'),cell(a||b?varP:'—',false,1300,'right')]}));});
+        items.push(new Table({width:{size:8700,type:WidthType.DXA},columnWidths:[2700,1600,1600,1500,1300],rows}));
+      } else {
+        const w1=5040,w2=3960;
+        const rows=[new TableRow({children:[cell(def.cols[0]||'Description',true,w1),cell(`YOA ${yoa} — ${cur}`,true,w2,'right')]})];
+        if(def.computed==='ratio'){
+          let t=0,c=0;
+          (def.rows||[]).forEach(r=>{if(r[1]==='COMPUTED') return;if(r[0].toLowerCase().includes('turnover')) t=parseN(r[1]);if(r[0].toLowerCase().includes('cost')&&!r[0].toLowerCase().includes('ratio')) c=parseN(r[1]);rows.push(new TableRow({children:[cell(r[0],false,w1),cell(r[1]?fmtN(r[1]):'—',false,w2,'right')]}));});
+          if(t>0) rows.push(new TableRow({children:[totalCell('Cost/Turnover Ratio',w1,'left'),totalCell(((c/t)*100).toFixed(2)+'%',w2,'right')]}));
+        } else if(def.computed==='taxcomp') {
+          const rate=def.taxRate||30;let np=0,dis=0,und=0,cap=0,whtC=0;
+          (def.rows||[]).forEach(r=>{if(r[1]==='COMPUTED') return;const lbl=r[0].toLowerCase(),amt=parseN(r[1]);if(lbl.includes('net profit')||lbl.includes('loss')) np=amt;else if(lbl.includes('disallowed')) dis=amt;else if(lbl.includes('undisclosed')) und=amt;else if(lbl.includes('capital')) cap=amt;else if(lbl.includes('wht')||lbl.includes('credit')) whtC=amt;rows.push(new TableRow({children:[cell(r[0],false,w1),cell(r[1]?fmtN(r[1]):'—',false,w2,'right')]}));});
+          const assessable=np+dis+und-cap,taxAt=Math.max(0,assessable*rate/100),payable=Math.max(0,taxAt-whtC);
+          rows.push(new TableRow({children:[totalCell('Assessable Profit',w1,'left'),totalCell(fmtN(assessable),w2,'right')]}));
+          rows.push(new TableRow({children:[totalCell(`Tax @ ${rate}%`,w1,'left'),totalCell(fmtN(taxAt),w2,'right')]}));
+          rows.push(new TableRow({children:[totalCell('TAX PAYABLE',w1,'left'),totalCell(fmtN(payable),w2,'right')]}));
+        } else {
+          let total=0;
+          (def.rows||[]).forEach(r=>{if(r[1]==='COMPUTED') return;total+=parseN(r[1]);rows.push(new TableRow({children:[cell(r[0],false,w1),cell(r[1]?fmtN(r[1]):'—',false,w2,'right')]}));});
+          if(['sum','wht','vat','cashflow'].includes(def.computed)) rows.push(new TableRow({children:[totalCell('TOTAL',w1,'left'),totalCell(fmtN(total),w2,'right')]}));
+          if(def.computed==='wht') rows.push(new TableRow({children:[totalCell(`WHT @ ${def.whtRate||5}%`,w1,'left'),totalCell(fmtN(total*(def.whtRate||5)/100),w2,'right')]}));
+          if(def.computed==='vat') rows.push(new TableRow({children:[totalCell(`Self-Charge VAT @ ${def.vatRate||7.5}%`,w1,'left'),totalCell(fmtN(total*(def.vatRate||7.5)/100),w2,'right')]}));
+        }
+        items.push(new Table({width:{size:9000,type:WidthType.DXA},columnWidths:[w1,w2],rows}));
+      }
+      items.push(note(def.note||''));
+      return items;
+    }
+
+    const children=[];
+    children.push(new Paragraph({spacing:{before:0,after:100},children:[new TextRun({text:v('ref-number'),bold:true,size:22,font:'Arial'}),new TextRun({text:'\t\t\t\t\t'+dateStr,bold:true,size:22,font:'Arial'})]}));
+    if(v('tax-id')) children.push(p('TAX ID: '+v('tax-id'),{bold:true,size:22}));
+    children.push(bp());
+    children.push(p(v('salutation'),{size:22}));
+    children.push(p(v('company-name'),{bold:true,size:22}));
+    v('company-address').split('\n').forEach(line=>{if(line.trim()) children.push(p(line,{size:22}));});
+    children.push(p(v('company-phone'),{size:22}));
+    children.push(bp());
+    children.push(p(v('greeting'),{size:22}));
+    children.push(bp());
+    children.push(p(v('company-name'),{bold:true,size:22}));
+    children.push(p(`${typeLabel}: ${yoa} ASSESSMENT YEAR.`,{bold:true,size:22}));
+    children.push(bp());
+    children.push(p(v('opening-para'),{size:22}));
+    children.push(bp());
+    activeSections.forEach(key=>{const def=sectionData[key];if(def) buildSecData(key,def).forEach(x=>children.push(x));});
+    children.push(bp());
+    children.push(p(`The company's representation should reach this office on or before ${dd} days ${v('deadline-note')}.`,{size:22}));
+    children.push(bp());
+    children.push(p(v('closing-remark'),{size:22}));
+    children.push(bp());
+    children.push(p('Yours faithfully,',{size:22}));
+    children.push(bp());children.push(bp());
+    children.push(new Table({width:{size:9000,type:WidthType.DXA},columnWidths:[4500,4500],
+      rows:[new TableRow({children:[
+        noCell([new TextRun({text:v('sig1-name'),bold:true,size:22,font:'Arial'}),new TextRun({text:'\n'+v('sig1-title'),size:22,font:'Arial',break:1})],4500,'left'),
+        noCell([new TextRun({text:v('sig2-name'),bold:true,size:22,font:'Arial'}),new TextRun({text:'\n'+v('sig2-title'),size:22,font:'Arial',break:1})],4500,'right')
+      ]})]
+    }));
+
+    const doc=new Document({sections:[{properties:{page:{size:{width:12240,height:15840},margin:{top:1440,right:1260,bottom:1440,left:1440}}},children}]});
+    const blob=await Packer.toBlob(doc);
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download=`tax-letter-${(v('company-name')||'draft').replace(/\s+/g,'-').toLowerCase()}.docx`;
+    a.click();
+    btn.textContent='&#128196; Export Word (.docx)'; btn.disabled=false;
+  } catch(err) {
+    btn.textContent='&#128196; Export Word (.docx)'; btn.disabled=false;
+    alert('Word export error: '+err.message+'\n\nEnsure you are online (docx library loads from unpkg.com).');
+    console.error(err);
+  }
+}
+
+// ─── Init ─────────────────────────────────────────────────────────
+renderTaxSections();
+liveUpdate();
+</script>
+</body>
+</html>
